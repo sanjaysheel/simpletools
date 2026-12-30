@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free CSV to Parquet Converter Online (10 Formats, Offline)</title>
+  <meta name="description" content="Convert CSV to Parquet, Parquet to CSV, JSON, JSONL, TSV, XML, YAML, SQL INSERT, Markdown, or HTML tables offline in your browser. Supports Snappy, GZIP, nested JSON &amp; large files." />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="canonical" href="https://sanjaysheel.github.io/simpletools/data-converter.html" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="manifest" href="site.webmanifest" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Simple Tools" />
+  <meta property="og:title" content="Free CSV to Parquet Converter Online (10 Formats, Offline)" />
+  <meta property="og:description" content="Convert between CSV, Parquet, JSON, JSONL, TSV, XML, YAML, SQL, Markdown, and HTML locally in your browser with Snappy/GZIP Parquet support." />
+  <meta property="og:url" content="https://sanjaysheel.github.io/simpletools/data-converter.html" />
+  <meta property="og:image" content="https://sanjaysheel.github.io/simpletools/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Free CSV to Parquet Converter Online (10 Formats, Offline)" />
+  <meta name="twitter:description" content="Private browser-based converter for CSV, Parquet (.parquet), JSON, YAML, XML, SQL INSERT, TSV, Markdown, and HTML tables." />
+  <meta name="twitter:image" content="https://sanjaysheel.github.io/simpletools/og-image.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Convert Any Data Format — CSV to Parquet Converter",
+        "url": "https://sanjaysheel.github.io/simpletools/data-converter.html",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any (Web Browser)",
+        "description": "Free offline browser converter supporting 10 formats: CSV, TSV, JSON, JSONL, binary Apache Parquet (.parquet with Uncompressed, Snappy, and GZIP reading), XML, YAML, SQL INSERT with CREATE TABLE, Markdown tables, and HTML tables.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Simple Tools", "item": "https://sanjaysheel.github.io/simpletools/" },
+          { "@type": "ListItem", "position": 2, "name": "Data Converter", "item": "https://sanjaysheel.github.io/simpletools/data-converter.html" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Are my CSV or Parquet files uploaded to a server?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. Conversion runs 100% locally in your browser using pure JavaScript, so sensitive CSV, JSON, SQL, and Parquet files never leave your computer." }
+          },
+          {
+            "@type": "Question",
+            "name": "Which Parquet compression formats are supported?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Writing supports Uncompressed and Snappy Parquet files. Reading supports Uncompressed, Snappy, and GZIP Parquet files including dictionary encoding, Data Page V2, and common logical types like DATE, TIMESTAMP, DECIMAL, and UUID." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body data-uuid-tool="csvjson">
+  <nav class="site-navbar" role="navigation" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a class="brand-link" href="index.html" data-go-home="1">
+        <span class="brand-badge">ST</span>
+        <span>Simple Tools</span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" data-go-home="1">Home</a></li>
+        <li><a href="uidv4.html" data-cat-link="codes">Unique Codes</a></li>
+        <li><a href="json-formatter.html" data-cat-link="format">Format</a></li>
+        <li><a href="compare.html" data-cat-link="compare">Compare</a></li>
+        <li><a href="security-tools.html" data-cat-link="security">Passwords</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button type="button" class="theme-toggle" id="cmdOpenBtn" aria-label="Quick search tools">Search</button>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch color theme">Dark</button>
+        <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Toggle menu">Menu</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page-shell" id="appRoot">
+    <h1>Convert Any Data Format — CSV to Parquet Online</h1>
+    <p>Convert CSV, TSV, JSON, JSONL, binary Apache Parquet (.parquet), XML, YAML, SQL INSERT, Markdown, and HTML tables in any direction — 100% locally in your browser with Snappy/GZIP Parquet reading, nested JSON flattening, and large-file support.</p>
+  </main>
+
+  <section class="seo-guide" aria-label="About this data converter">
+    <h2>About the 10-format Data Converter</h2>
+    <p>Switch seamlessly between CSV, Excel TSV, JSON, JSONL/NDJSON, Apache Parquet (<code>.parquet</code>), XML, YAML, SQL <code>INSERT</code> (with optional <code>CREATE TABLE</code>), Markdown tables, and HTML tables. Handles UTF-8 BOM, auto-detected delimiters, nested objects/arrays, <code>&gt;53</code>-bit integers, multi-INSERT SQL dumps, and distinct <code>null</code> vs empty text values.</p>
+    <div class="seo-faq">
+      <details><summary>Are my CSV or Parquet files uploaded to a server?</summary><p>No — every conversion runs locally in JavaScript inside your browser. Your data never leaves your device.</p></details>
+      <details><summary>Which Parquet features are supported?</summary><p>Write Uncompressed or Snappy <code>.parquet</code> files. Read Uncompressed, Snappy, and GZIP Parquet files including dictionary encoding, Data Page V2, nested schemas, and logical types (<code>DATE</code>, <code>TIMESTAMP</code>, <code>DECIMAL</code>, <code>UUID</code>).</p></details>
+    </div>
+    <ul class="seo-links">
+      <li><a href="index.html">All tools</a></li>
+      <li><a href="json-formatter.html">JSON Formatter</a></li>
+      <li><a href="sql-formatter.html">SQL Formatter</a></li>
+      <li><a href="compare.html">Compare Text, JSON &amp; SQL</a></li>
+      <li><a href="uidv4.html">UUID Generator</a></li>
+    </ul>
+  </section>
+
+  <footer class="site-footer">
+    Runs 100% locally in your browser — no data or files are sent to any server.
+  </footer>
+
+  <script src="uuid-core.js"></script>
+  <script src="dev-core.js"></script>
+  <script src="text-core.js"></script>
+  <script src="extra-core.js"></script>
+  <script src="convert-core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

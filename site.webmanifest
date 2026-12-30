@@ -1,0 +1,16 @@
+{
+  "name": "Simple Tools — UUID, Format, Compare & Data Converter",
+  "short_name": "Simple Tools",
+  "description": "Free, private, offline-capable browser tools for UUID generation, JSON & SQL formatting, Text/JSON/SQL compare, CSV to Parquet conversion (10 formats), passwords, hashes, and JWT decoding.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f8f8",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

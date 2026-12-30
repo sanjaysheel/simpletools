@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free UUID Validator &amp; Inspector Online (RFC 4122 / 9562)</title>
+  <meta name="description" content="Validate any UUID and inspect its version, variant, embedded timestamp, node, and clock sequence — plus convert across 13 formats (Base64, Base58, Hex, Decimal) locally." />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="canonical" href="https://sanjaysheel.github.io/simpletools/uidvalidate.html" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="manifest" href="site.webmanifest" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Simple Tools" />
+  <meta property="og:title" content="Free UUID Validator &amp; Inspector Online (RFC 4122 / 9562)" />
+  <meta property="og:description" content="Check if any UUID is valid and inspect its version, variant, and embedded timestamp offline in your browser." />
+  <meta property="og:url" content="https://sanjaysheel.github.io/simpletools/uidvalidate.html" />
+  <meta property="og:image" content="https://sanjaysheel.github.io/simpletools/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Free UUID Validator &amp; Inspector Online (RFC 4122 / 9562)" />
+  <meta name="twitter:description" content="Instant offline UUID validator, version inspector, and format checker." />
+  <meta name="twitter:image" content="https://sanjaysheel.github.io/simpletools/og-image.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Simple Tools UUID Validator",
+        "url": "https://sanjaysheel.github.io/simpletools/uidvalidate.html",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any (Web Browser)",
+        "description": "Free offline UUID validator and inspector for RFC 4122 and RFC 9562 UUIDs.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Simple Tools", "item": "https://sanjaysheel.github.io/simpletools/" },
+          { "@type": "ListItem", "position": 2, "name": "UUID Validator", "item": "https://sanjaysheel.github.io/simpletools/uidvalidate.html" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body data-uuid-tool="validate">
+  <nav class="site-navbar" role="navigation" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a class="brand-link" href="index.html" data-go-home="1">
+        <span class="brand-badge">ST</span>
+        <span>Simple Tools</span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" data-go-home="1">Home</a></li>
+        <li><a href="uidv4.html" data-cat-link="codes">Unique Codes</a></li>
+        <li><a href="json-formatter.html" data-cat-link="format">Format</a></li>
+        <li><a href="compare.html" data-cat-link="compare">Compare</a></li>
+        <li><a href="security-tools.html" data-cat-link="security">Passwords</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button type="button" class="theme-toggle" id="cmdOpenBtn" aria-label="Quick search tools">Search</button>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch color theme">Dark</button>
+        <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Toggle menu">Menu</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page-shell" id="appRoot">
+    <h1>Free UUID Validator &amp; Inspector</h1>
+    <p>Check whether any UUID string is valid under RFC 4122 / RFC 9562 and inspect its version, variant, timestamp (for v1/v7), clock sequence, and node locally.</p>
+  </main>
+
+  <section class="seo-guide" aria-label="Related UUID tools">
+    <h2>Related UUID tools</h2>
+    <ul class="seo-links">
+      <li><a href="index.html">All tools</a></li>
+      <li><a href="uidv4.html">UUID v4 / v7 Generator</a></li>
+      <li><a href="uidversion.html">UUID Version Checker</a></li>
+      <li><a href="uidv3.html">UUID v3 (MD5)</a></li>
+      <li><a href="uidv5.html">UUID v5 (SHA-1)</a></li>
+    </ul>
+  </section>
+
+  <footer class="site-footer">
+    Runs 100% locally in your browser — no UUIDs or inputs are sent to any server.
+  </footer>
+
+  <script src="uuid-core.js"></script>
+  <script src="dev-core.js"></script>
+  <script src="text-core.js"></script>
+  <script src="extra-core.js"></script>
+  <script src="convert-core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
