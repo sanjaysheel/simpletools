@@ -30,7 +30,7 @@
     { icon: "≠", title: "Compare Two Things", desc: "Paste two texts, JSONs, or SQL queries side by side to see what changed.", meta: "Text, JSON & SQL compare", mode: "textcmp" },
     { icon: "K", title: "Create a Password or Key", desc: "Make a strong password, word passphrase, secret API key, or read a JWT.", meta: "Passwords, keys, hash & JWT", mode: "password" },
     { icon: "✓", title: "Check or Convert a Code", desc: "Check if a code is valid, find its version, remove duplicates, or convert it.", meta: "Validate, convert & clean lists", mode: "validate" },
-    { icon: "⇄", title: "Convert Any Data Format", desc: "Convert CSV, JSON, Parquet, Excel/TSV, XML, YAML, SQL, Markdown, or HTML.", meta: "10 formats · includes Parquet (.parquet)", mode: "csvjson" },
+    { icon: "⇄", title: "Convert Any Data Format", desc: "Convert CSV, Excel (.xlsx), Parquet, JSON, TSV, XML, YAML, SQL, Markdown, or HTML.", meta: "11 formats · Parquet & Excel (.xlsx)", mode: "csvjson" },
     { icon: "⏱", title: "Date & Time Helper", desc: "Turn number timestamps into normal dates or count days between two dates.", meta: "Timestamps & date calculator", mode: "dates" }
   ];
 
@@ -61,7 +61,7 @@
     version: { label: "Find Version", title: "Find a UUID's Version", sub: "See whether a UUID is v1, v3, v4, v5, v7, or another type.", hint: "Paste any UUID below and we will identify its version and creation time (if it has one).", btn: "Find Version", kind: "inspect", keywords: "uuid version checker find decode type" },
     convert: { label: "Convert Format", title: "Convert a UUID Format", sub: "Turn a UUID into uppercase, no dashes, Base64, Base58, SQL, and more.", hint: "Paste a UUID (or Base64 / Base58 / number) to see every equivalent format side by side.", btn: "Convert", kind: "convert", keywords: "uuid convert base64 base58 hex decimal sql format" },
     dedup: { label: "Remove Duplicates", title: "Remove Duplicates from a List", sub: "Clean up a list of codes and optionally sort them in order.", hint: "Paste one code per line (or comma-separated) to remove repeated items instantly.", btn: "Clean List", kind: "dedup", keywords: "dedup duplicate remove sort clean list unique" },
-    csvjson: { label: "Data Converter", title: "Convert Any Data Format", sub: "Switch between CSV, JSON, Parquet, TSV, XML, YAML, SQL, Markdown, and HTML.", hint: "Pick your \"From\" and \"To\" formats below, then paste text or choose/drop a file (supports binary .parquet files too).", btn: "Convert", kind: "csvjson", keywords: "csv parquet json jsonl ndjson tsv excel xml yaml sql markdown html table convert" },
+    csvjson: { label: "Data Converter", title: "Convert Any Data Format", sub: "Switch between CSV, Excel (.xlsx), Parquet, JSON, TSV, XML, YAML, SQL, Markdown, and HTML.", hint: "Pick your \"From\" and \"To\" formats below, then paste text or choose/drop a file (supports binary .parquet & .xlsx files).", btn: "Convert", kind: "csvjson", keywords: "csv parquet excel xlsx json jsonl ndjson tsv xml yaml sql markdown html table convert inspector" },
     textclean: { label: "Text Cleaner", title: "Word Counter & Text Cleaner", sub: "Count words and clean up messy text in one click.", hint: "Paste or drop any text file to see word/character counts and tidy spacing, casing, or lines.", btn: "Clean", kind: "textclean", keywords: "word count character cleaner uppercase lowercase sort lines text" },
     dates: { label: "Date & Time", title: "Date & Timestamp Converter", sub: "Turn timestamps into normal dates or count days between dates.", hint: "Type a number timestamp (like 1798642594) or a date (like 2026-12-30) — or use the calculator below.", btn: "Convert", kind: "dates", keywords: "date time timestamp unix epoch days between calculator timezone" }
   };
@@ -224,11 +224,12 @@
 
     '    <div id="csvArea" class="field-grid" hidden>',
     '      <div class="two-col">',
-    '        <div class="field-group"><label class="field-label" for="csvFrom">From format</label><select id="csvFrom" class="select-input"><option value="csv">CSV (.csv)</option><option value="tsv">TSV / Excel (.tsv)</option><option value="json">JSON (.json)</option><option value="jsonl">JSONL / NDJSON (.jsonl)</option><option value="parquet">Parquet (.parquet)</option><option value="xml">XML (.xml)</option><option value="yaml">YAML (.yaml)</option><option value="sql">SQL INSERT (.sql)</option><option value="markdown">Markdown Table (.md)</option><option value="html">HTML Table (.html)</option></select></div>',
-    '        <div class="field-group"><label class="field-label" for="csvTo">To format</label><select id="csvTo" class="select-input"><option value="parquet" selected>Parquet (.parquet)</option><option value="json">JSON (.json)</option><option value="csv">CSV (.csv)</option><option value="tsv">TSV / Excel (.tsv)</option><option value="jsonl">JSONL / NDJSON (.jsonl)</option><option value="xml">XML (.xml)</option><option value="yaml">YAML (.yaml)</option><option value="sql">SQL INSERT (.sql)</option><option value="markdown">Markdown Table (.md)</option><option value="html">HTML Table (.html)</option></select></div>',
+    '        <div class="field-group"><label class="field-label" for="csvFrom">From format</label><select id="csvFrom" class="select-input"><option value="csv">CSV (.csv)</option><option value="xlsx">Excel (.xlsx)</option><option value="tsv">TSV (.tsv)</option><option value="json">JSON (.json)</option><option value="jsonl">JSONL / NDJSON (.jsonl)</option><option value="parquet">Parquet (.parquet)</option><option value="xml">XML (.xml)</option><option value="yaml">YAML (.yaml)</option><option value="sql">SQL INSERT (.sql)</option><option value="markdown">Markdown Table (.md)</option><option value="html">HTML Table (.html)</option></select></div>',
+    '        <div class="field-group"><label class="field-label" for="csvTo">To format</label><select id="csvTo" class="select-input"><option value="parquet" selected>Parquet (.parquet)</option><option value="xlsx">Excel (.xlsx)</option><option value="json">JSON (.json)</option><option value="csv">CSV (.csv)</option><option value="tsv">TSV (.tsv)</option><option value="jsonl">JSONL / NDJSON (.jsonl)</option><option value="xml">XML (.xml)</option><option value="yaml">YAML (.yaml)</option><option value="sql">SQL INSERT (.sql)</option><option value="markdown">Markdown Table (.md)</option><option value="html">HTML Table (.html)</option></select></div>',
     '      </div>',
-    '      <div class="preset-row"><button type="button" class="chip-btn" id="csvSwapBtn">⇄ Swap formats</button><label class="chip-btn" style="cursor:pointer">Choose file<input type="file" id="csvFileIn" accept=".csv,.tsv,.json,.jsonl,.ndjson,.parquet,.xml,.yaml,.yml,.sql,.md,.html,.txt" hidden /></label><button type="button" class="chip-btn" id="csvSampleBtn">Try an example</button><button type="button" class="chip-btn" id="csvComplexBtn">Complex example</button></div>',
-    '      <div><textarea class="text-area" id="csvIn" placeholder="Paste data here, or drop/choose a file (.csv, .json, .parquet, .xml, .yaml, .sql, .md, .html)..."></textarea><p class="drop-hint">Runs 100% locally — supports nested JSON/YAML/XML, multi-INSERT SQL, Snappy/GZIP Parquet, and large files.</p></div>',
+    '      <div id="xlsxSheetWrap" class="field-group" hidden><label class="field-label" for="xlsxSheetSel">Excel sheet</label><select id="xlsxSheetSel" class="select-input"></select></div>',
+    '      <div class="preset-row"><button type="button" class="chip-btn" id="csvSwapBtn">⇄ Swap formats</button><label class="chip-btn" style="cursor:pointer">Choose file<input type="file" id="csvFileIn" accept=".csv,.xlsx,.tsv,.json,.jsonl,.ndjson,.parquet,.xml,.yaml,.yml,.sql,.md,.html,.txt" hidden /></label><button type="button" class="chip-btn" id="csvSampleBtn">Try an example</button><button type="button" class="chip-btn" id="csvComplexBtn">Complex example</button></div>',
+    '      <div><textarea class="text-area" id="csvIn" placeholder="Paste data here, or drop/choose a file (.csv, .xlsx, .parquet, .json, .xml, .yaml, .sql, .md, .html)..."></textarea><p class="drop-hint">Runs 100% locally — supports Excel (.xlsx), Snappy/GZIP/LZ4_RAW Parquet, nested JSON/YAML/XML, multi-INSERT SQL, and large files.</p></div>',
     '      <details class="options-drawer" style="margin-top:0;padding-top:10px">',
     '        <summary>More settings</summary>',
     '        <div class="options-content">',
@@ -249,6 +250,13 @@
     '      </details>',
     '      <div class="actions-bar" style="margin-top:0"><button type="button" class="btn btn-primary" id="csvRunBtn">Convert</button><button type="button" class="btn btn-ghost" id="csvCopyBtn">Copy result</button><button type="button" class="btn btn-ghost" id="csvDlBtn">Download</button><button type="button" class="btn btn-ghost" id="csvClearBtn">Clear</button></div>',
     '      <div id="csvStats" class="stats-row" hidden></div>',
+    '      <details class="options-drawer" id="pqInspectBox" style="margin-top:0;padding-top:10px" hidden>',
+    '        <summary>Inspect Parquet schema &amp; metadata</summary>',
+    '        <div class="options-content">',
+    '          <div id="pqInspectMeta" class="drop-hint" style="margin:0"></div>',
+    '          <div class="csv-preview-wrap"><table class="csv-table" id="pqInspectTable"></table></div>',
+    '        </div>',
+    '      </details>',
     '      <textarea class="text-area output-area" id="csvOut" readonly></textarea>',
     '      <div id="csvPreviewNote" class="drop-hint" hidden></div>',
     '      <div id="csvTableWrap" class="csv-preview-wrap" hidden><table class="csv-table" id="csvTable"></table></div>',
@@ -861,8 +869,35 @@
 
   function guessFmtFromName(name) {
     const ext = (String(name || "").split(".").pop() || "").toLowerCase();
-    const map = { csv: "csv", tsv: "tsv", json: "json", jsonl: "jsonl", ndjson: "jsonl", parquet: "parquet", xml: "xml", yaml: "yaml", yml: "yaml", sql: "sql", md: "markdown", html: "html", htm: "html" };
+    const map = { csv: "csv", xlsx: "xlsx", xlsm: "xlsx", tsv: "tsv", json: "json", jsonl: "jsonl", ndjson: "jsonl", parquet: "parquet", xml: "xml", yaml: "yaml", yml: "yaml", sql: "sql", md: "markdown", html: "html", htm: "html" };
     return map[ext] || null;
+  }
+
+  function renderParquetInspector(buf) {
+    const box = el("pqInspectBox"), metaEl = el("pqInspectMeta"), tbl = el("pqInspectTable");
+    if (!buf || typeof CC.inspectParquet !== "function") { box.hidden = true; return; }
+    try {
+      const info = CC.inspectParquet(buf);
+      metaEl.textContent = "Parquet v" + info.version + " · " + info.numRows + " row(s) · " + info.numRowGroups + " row group(s) · " + formatBytes(info.fileSize) + " · Writer: " + info.createdBy;
+      tbl.innerHTML = "";
+      const thead = document.createElement("thead"), htr = document.createElement("tr");
+      ["Column", "Physical Type", "Logical Type", "Repetition", "Codec", "Encodings", "Nulls", "Size (Comp / Uncomp)"].forEach(function (h) {
+        const th = document.createElement("th"); th.textContent = h; htr.appendChild(th);
+      });
+      thead.appendChild(htr); tbl.appendChild(thead);
+      const tbody = document.createElement("tbody");
+      info.columns.forEach(function (c) {
+        const tr = document.createElement("tr");
+        [c.name, c.physicalType, c.logicalType, c.repetition, c.codec, c.encodings, c.nullCount === null ? "—" : String(c.nullCount), formatBytes(c.compressedBytes) + " / " + formatBytes(c.uncompressedBytes)].forEach(function (v) {
+          const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      tbl.appendChild(tbody);
+      box.hidden = false;
+    } catch (_e) {
+      box.hidden = true;
+    }
   }
 
   function getConvOpts() {
@@ -873,7 +908,8 @@
       sqlTable: el("csvSqlTbl").value.trim() || "records",
       inferTypes: el("csvInfer").checked,
       keepNulls: el("csvNulls").checked,
-      sqlCreateTable: el("csvSqlDdl").checked
+      sqlCreateTable: el("csvSqlDdl").checked,
+      sheetIndex: el("xlsxSheetSel").value ? Number(el("xlsxSheetSel").value) : 0
     };
   }
 
@@ -892,7 +928,7 @@
     }
     lastConvOutput = res;
 
-    const isBin = toFmt === "parquet";
+    const isBin = toFmt === "parquet" || toFmt === "xlsx";
     const sizeBytes = isBin ? res.output.length : new Blob([res.output]).size;
     copyB.hidden = isBin;
     outEl.hidden = isBin;
@@ -903,13 +939,31 @@
         outEl.value = res.output;
       }
     }
+    const sheetWrap = el("xlsxSheetWrap"), sheetSel = el("xlsxSheetSel");
+    if (fromFmt === "xlsx" && res.sheets && res.sheets.length > 1) {
+      sheetSel.innerHTML = "";
+      res.sheets.forEach(function (nm, idx) {
+        const opt = document.createElement("option");
+        opt.value = String(idx); opt.textContent = nm;
+        if (idx === (res.activeSheet || 0)) { opt.selected = true; }
+        sheetSel.appendChild(opt);
+      });
+      sheetWrap.hidden = false;
+    } else {
+      sheetWrap.hidden = true;
+    }
+    if (toFmt === "parquet") { renderParquetInspector(res.output); }
+    else if (fromFmt === "parquet") { renderParquetInspector(lastConvBinaryBuf); }
+    else { el("pqInspectBox").hidden = true; }
     renderStats(stats, [["Rows", res.table.rows.length], ["Columns", res.table.headers.length], ["Output size", formatBytes(sizeBytes)]]);
     el("csvDlBtn").textContent = "Download ." + res.meta.ext;
     const compLbl = opts.parquetCompression === "snappy" ? "SNAPPY" : "UNCOMPRESSED";
     const extraInfo = res.info && res.info.length ? " · " + res.info.join(" · ") : "";
-    alertMsg("success", isBin
+    alertMsg("success", toFmt === "parquet"
       ? "Parquet file ready (" + formatBytes(sizeBytes) + ", PAR1 + " + compLbl + "). Click Download .parquet to save it!" + extraInfo
-      : "Converted " + res.table.rows.length + " row(s) from " + fromFmt.toUpperCase() + " to " + toFmt.toUpperCase() + "." + extraInfo);
+      : toFmt === "xlsx"
+        ? "Excel workbook ready (" + formatBytes(sizeBytes) + "). Click Download .xlsx to save it!" + extraInfo
+        : "Converted " + res.table.rows.length + " row(s) from " + fromFmt.toUpperCase() + " to " + toFmt.toUpperCase() + "." + extraInfo);
 
     tbl.innerHTML = "";
     const thead = document.createElement("thead"), htr = document.createElement("tr");
@@ -939,8 +993,9 @@
     const fromFmt = el("csvFrom").value, toFmt = el("csvTo").value;
     const wrap = el("csvTableWrap"), stats = el("csvStats"), outEl = el("csvOut"), pNote = el("csvPreviewNote");
     const opts = getConvOpts();
+    const isFromBin = fromFmt === "parquet" || fromFmt === "xlsx";
     let input;
-    if (fromFmt === "parquet") {
+    if (isFromBin) {
       input = lastConvBinaryBuf;
     } else if (lastConvLargeText !== null) {
       input = lastConvLargeText;
@@ -950,11 +1005,11 @@
       input = el("csvIn").value;
     }
     if (!input || (typeof input === "string" && !input.trim())) {
-      outEl.value = ""; wrap.hidden = true; stats.hidden = true; pNote.hidden = true; lastConvOutput = null; alertMsg(null, "");
+      outEl.value = ""; wrap.hidden = true; stats.hidden = true; pNote.hidden = true; el("pqInspectBox").hidden = true; el("xlsxSheetWrap").hidden = true; lastConvOutput = null; alertMsg(null, "");
       return;
     }
     const seq = ++convRunSeq;
-    if (fromFmt === "parquet") {
+    if (isFromBin) {
       CC.convertDataAsync(input, fromFmt, toFmt, opts).then(function (res) {
         if (seq !== convRunSeq) { return; }
         applyConvResult(res, fromFmt, toFmt, opts);
@@ -969,14 +1024,17 @@
     if (!file) { return; }
     const guessed = guessFmtFromName(file.name);
     if (guessed) { el("csvFrom").value = guessed; }
-    if (guessed === "parquet" || el("csvFrom").value === "parquet") {
+    const f = el("csvFrom").value;
+    if (guessed === "parquet" || guessed === "xlsx" || f === "parquet" || f === "xlsx") {
       const fr = new FileReader();
       fr.onload = function () {
         lastConvBinaryBuf = new Uint8Array(fr.result);
         lastConvLargeText = null;
         lastConvIsPlaceholder = true;
-        el("csvIn").value = "[Loaded binary Parquet file: " + file.name + " (" + formatBytes(lastConvBinaryBuf.length) + ")]";
-        if (el("csvTo").value === "parquet") { el("csvTo").value = "csv"; }
+        el("xlsxSheetSel").innerHTML = "";
+        const label = f === "xlsx" ? "Excel (.xlsx)" : "binary Parquet";
+        el("csvIn").value = "[Loaded " + label + " file: " + file.name + " (" + formatBytes(lastConvBinaryBuf.length) + ")]";
+        if (el("csvTo").value === f) { el("csvTo").value = "csv"; }
         toast("Loaded " + file.name);
         runCsv();
       };
@@ -1089,6 +1147,7 @@
   // Universal Data Converter controls
   el("csvFrom").addEventListener("change", runCsv);
   el("csvTo").addEventListener("change", runCsv);
+  el("xlsxSheetSel").addEventListener("change", runCsv);
   ["csvNested", "csvDelim", "csvPqComp", "csvInfer", "csvNulls", "csvSqlDdl"].forEach(function (id) {
     el(id).addEventListener("change", runCsv);
   });
@@ -1096,11 +1155,11 @@
   el("csvSwapBtn").addEventListener("click", function () {
     const oldFrom = el("csvFrom").value, oldTo = el("csvTo").value;
     if (lastConvOutput && lastConvOutput.valid) {
-      if (oldTo === "parquet") {
+      if (oldTo === "parquet" || oldTo === "xlsx") {
         lastConvBinaryBuf = lastConvOutput.output;
         lastConvLargeText = null;
         lastConvIsPlaceholder = true;
-        el("csvIn").value = "[Converted Parquet in memory (" + formatBytes(lastConvBinaryBuf.length) + ")]";
+        el("csvIn").value = "[Converted " + oldTo.toUpperCase() + " in memory (" + formatBytes(lastConvBinaryBuf.length) + ")]";
       } else if (lastConvOutput.output.length > 250000) {
         lastConvBinaryBuf = null;
         lastConvLargeText = lastConvOutput.output;
@@ -1119,7 +1178,8 @@
   });
   el("csvRunBtn").addEventListener("click", runCsv);
   el("csvIn").addEventListener("input", function () {
-    if (el("csvFrom").value !== "parquet") {
+    const f = el("csvFrom").value;
+    if (f !== "parquet" && f !== "xlsx") {
       lastConvBinaryBuf = null;
       lastConvLargeText = null;
       lastConvIsPlaceholder = false;
@@ -1132,6 +1192,7 @@
   el("csvClearBtn").addEventListener("click", function () {
     el("csvIn").value = ""; el("csvOut").value = "";
     el("csvTableWrap").hidden = true; el("csvStats").hidden = true; el("csvPreviewNote").hidden = true;
+    el("pqInspectBox").hidden = true; el("xlsxSheetWrap").hidden = true;
     lastConvBinaryBuf = null; lastConvLargeText = null; lastConvIsPlaceholder = false; lastConvOutput = null;
     alertMsg(null, "");
   });
@@ -1192,4 +1253,8 @@
   renderHistory();
   renderFavStrip();
   setMode(mode, false);
+
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register("./sw.js").catch(function () { /* offline/preview safe */ });
+  }
 })();

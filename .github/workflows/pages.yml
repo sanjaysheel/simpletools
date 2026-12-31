@@ -35,7 +35,7 @@ jobs:
         run: |
           rm -rf _site
           mkdir -p _site
-          cp *.html styles.css uuid-core.js dev-core.js text-core.js extra-core.js convert-core.js app.js favicon.svg og-image.png robots.txt sitemap.xml site.webmanifest .nojekyll _site/
+          cp *.html styles.css uuid-core.js dev-core.js text-core.js extra-core.js xlsx-core.js convert-core.js app.js sw.js favicon.svg og-image.png robots.txt sitemap.xml site.webmanifest .nojekyll _site/
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

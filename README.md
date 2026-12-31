@@ -8,9 +8,11 @@ Free, private, offline-capable browser tools that run **100% locally** — no ad
 **Live site:** https://sanjaysheel.github.io/simpletools/
 
 ## Tools Included
-- **Convert Any Data Format** (`data-converter.html`) — Any-to-any conversion across **10 formats**: CSV, TSV, JSON, JSONL/NDJSON, binary **Apache Parquet (`.parquet`)**, XML, YAML, SQL `INSERT` (with optional `CREATE TABLE`), Markdown tables, and HTML tables.
-  - Pure-JS Parquet writer (**Uncompressed** & **Snappy**, spec-exact `data_page_offset` field 9, logical types) and reader (**Uncompressed**, **Snappy**, **GZIP**, dictionary encoding, Data Page V2, nested schemas).
+- **Convert Any Data Format** (`data-converter.html`) — Any-to-any conversion across **11 formats**: CSV, **Excel (`.xlsx`)**, TSV, JSON, JSONL/NDJSON, binary **Apache Parquet (`.parquet`)**, XML, YAML, SQL `INSERT` (with optional `CREATE TABLE`), Markdown tables, and HTML tables.
+  - Pure-JS Parquet writer (**Uncompressed** & **Snappy**, spec-exact `data_page_offset` field 9, logical types), reader (**Uncompressed**, **Snappy**, **GZIP**, **`LZ4_RAW`**, dictionary encoding, Data Page V2, nested schemas), and built-in **Parquet Schema & Metadata Inspector**.
+  - Pure-JS **Excel (`.xlsx`)** reader/writer with multi-sheet picker, dates, booleans, numbers, Unicode/emojis, and DEFLATE support.
   - Handles nested JSON flattening/unflattening, wrapped API responses, `>53`-bit integers, auto-detected delimiters, BOMs, multi-INSERT SQL dumps, and large files (`>250 KB`).
+- **Offline PWA (`sw.js`)** — Installable as an app and works completely offline after first load.
 - **Unique Codes / UUIDs** (`uidv4.html`, `uidv3.html`, `uidv5.html`, `uidvalidate.html`, `uidversion.html`) — UUID v1, v3, v4, v5, v7 (RFC 9562), ULID, NanoID, ObjectID, Snowflake IDs, validator, version checker, 13-format converter, and bulk deduplicator/sorter.
 - **Formatters** (`json-formatter.html`, `sql-formatter.html`) — JSON prettify/validate/sort/escape/minify and tokenizer-safe SQL formatting/minifying.
 - **Compare** (`compare.html`) — Side-by-side & unified diff for Text, semantic JSONPath JSON Compare, and normalized SQL Compare.

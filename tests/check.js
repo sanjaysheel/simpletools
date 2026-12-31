@@ -33,6 +33,7 @@ const requiredTokens = [
   "twitter:card",
   "favicon.svg",
   "site.webmanifest",
+  "xlsx-core.js",
   "convert-core.js"
 ];
 
@@ -80,14 +81,14 @@ for (const loc of locs) {
 
 const robots = fs.readFileSync(path.join(ROOT, "robots.txt"), "utf8");
 assert(robots.includes("sitemap.xml") && !robots.includes("YOUR_USERNAME"), "robots.txt sitemap URL missing or placeholder");
-for (const asset of [".nojekyll", "favicon.svg", "og-image.png", "site.webmanifest", "styles.css"]) {
+for (const asset of [".nojekyll", "favicon.svg", "og-image.png", "site.webmanifest", "styles.css", "sw.js", "xlsx-core.js"]) {
   assert(fs.existsSync(path.join(ROOT, asset)), `Missing required asset: ${asset}`);
 }
 console.log("PASS: SEO metadata, JSON-LD, internal links, sitemap.xml, and assets");
 
 // 3. Independence check (no javainuse or unexpected external runtime URLs)
 const scanFiles = [...htmlFiles, ...listRoot(".css"), ...jsFiles.filter((f) => f !== "set-site-url.js")];
-const allowedHosts = /w3\.org\/2000\/svg|schema\.org|sitemaps\.org|sanjaysheel\.github\.io\/simpletools/;
+const allowedHosts = /w3\.org\/2000\/svg|schema\.org|sitemaps\.org|schemas\.openxmlformats\.org|sanjaysheel\.github\.io\/simpletools/;
 for (const f of scanFiles) {
   const lines = fs.readFileSync(path.join(ROOT, f), "utf8").split(/\r?\n/);
   lines.forEach((line, idx) => {
@@ -145,3 +146,39 @@ assert.strictEqual(T.formatJson('{"a":1}', { indent: 0 }).valid, true);
 assert(T.formatSql("select u.id from users u where u.active=1").includes("SELECT"));
 assert.strictEqual(T.diffJsonSemantic('{"a":1,"b":2}', '{"b":2,"a":1}').changes.length, 0);
 console.log("PASS: TextCore JSON/SQL/diff smoke tests");
+
+// 5. Excel (.xlsx), Parquet Inspector, and LZ4_RAW checks
+(async () => {
+  const XC = require(path.join(ROOT, "xlsx-core.js"));
+  const sampleTbl = {
+    headers: ["id", "name", "price", "active", "dt"],
+    rows: [
+      [1, "Café 🚀", 12.5, "true", "2027-01-02"],
+      [2, 'Ada, "Lovelace"', null, "false", ""]
+    ]
+  };
+  const xBuf = XC.writeXlsx(sampleTbl, { sheetName: "Data" });
+  const xBack = await XC.readXlsxAsync(xBuf);
+  assert.deepStrictEqual(xBack.headers, ["id", "name", "price", "active", "dt"]);
+  assert.strictEqual(xBack.rows[0][1], "Café 🚀");
+  assert.strictEqual(xBack.rows[0][3], "true");
+  assert.strictEqual(xBack.rows[0][4], "2027-01-02");
+  assert.strictEqual(xBack.rows[1][2], null);
+
+  const pqBack = await CC.convertDataAsync(xBuf, "xlsx", "parquet", { parquetCompression: "snappy" });
+  assert(pqBack.valid, pqBack.error);
+  const meta = CC.inspectParquet(pqBack.output);
+  assert.strictEqual(meta.numRows, 2);
+  assert.strictEqual(meta.columns.length, 5);
+  assert.strictEqual(meta.columns[0].codec, "SNAPPY");
+  assert.strictEqual(meta.columns[2].nullCount, 1);
+
+  // LZ4_RAW direct vector: literal "abcde" + match(offset=5, len=5) -> "abcdeabcde"
+  const lz4Block = new Uint8Array([0x51, 97, 98, 99, 100, 101, 0x05, 0x00]);
+  const lz4Out = CC.lz4RawDecompress(lz4Block, 10);
+  assert.strictEqual(Buffer.from(lz4Out).toString("utf8"), "abcdeabcde");
+  console.log("PASS: Excel (.xlsx) round-trip, Parquet Inspector, and LZ4_RAW decoder");
+})().catch((err) => {
+  console.error("ASYNC CHECK FAIL:", err);
+  process.exit(1);
+});

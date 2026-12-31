@@ -25,3 +25,13 @@ jobs:
 
       - name: Run syntax, SEO, link & converter checks
         run: node tests/check.js
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify real Parquet & Excel interop (PyArrow, DuckDB, OpenPyXL)
+        run: |
+          pip install --quiet pyarrow duckdb openpyxl
+          python tests/parquet_interop.py

@@ -33,7 +33,7 @@
         "url": "https://sanjaysheel.github.io/simpletools/data-converter.html",
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "Any (Web Browser)",
-        "description": "Free offline browser converter supporting 10 formats: CSV, TSV, JSON, JSONL, binary Apache Parquet (.parquet with Uncompressed, Snappy, and GZIP reading), XML, YAML, SQL INSERT with CREATE TABLE, Markdown tables, and HTML tables.",
+        "description": "Free offline browser converter supporting 11 formats: CSV, TSV, JSON, JSONL, binary Apache Parquet (.parquet with Uncompressed, Snappy, and GZIP reading), XML, YAML, SQL INSERT with CREATE TABLE, Markdown tables, and HTML tables.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
       },
       {
@@ -90,7 +90,7 @@
   </main>
 
   <section class="seo-guide" aria-label="About this data converter">
-    <h2>About the 10-format Data Converter</h2>
+    <h2>About the 11-format Data Converter</h2>
     <p>Switch seamlessly between CSV, Excel TSV, JSON, JSONL/NDJSON, Apache Parquet (<code>.parquet</code>), XML, YAML, SQL <code>INSERT</code> (with optional <code>CREATE TABLE</code>), Markdown tables, and HTML tables. Handles UTF-8 BOM, auto-detected delimiters, nested objects/arrays, <code>&gt;53</code>-bit integers, multi-INSERT SQL dumps, and distinct <code>null</code> vs empty text values.</p>
     <div class="seo-faq">
       <details><summary>Are my CSV or Parquet files uploaded to a server?</summary><p>No — every conversion runs locally in JavaScript inside your browser. Your data never leaves your device.</p></details>
@@ -113,6 +113,7 @@
   <script src="dev-core.js"></script>
   <script src="text-core.js"></script>
   <script src="extra-core.js"></script>
+  <script src="xlsx-core.js"></script>
   <script src="convert-core.js"></script>
   <script src="app.js"></script>
 </body>

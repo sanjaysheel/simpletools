@@ -7,6 +7,7 @@
     json: { label: "JSON (.json)", ext: "json", mime: "application/json;charset=utf-8", binary: false },
     jsonl: { label: "JSONL / NDJSON (.jsonl)", ext: "jsonl", mime: "application/x-ndjson;charset=utf-8", binary: false },
     parquet: { label: "Parquet (.parquet)", ext: "parquet", mime: "application/octet-stream", binary: true },
+    xlsx: { label: "Excel (.xlsx)", ext: "xlsx", mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", binary: true },
     xml: { label: "XML (.xml)", ext: "xml", mime: "application/xml;charset=utf-8", binary: false },
     yaml: { label: "YAML (.yaml)", ext: "yaml", mime: "application/x-yaml;charset=utf-8", binary: false },
     sql: { label: "SQL INSERT (.sql)", ext: "sql", mime: "application/sql;charset=utf-8", binary: false },
@@ -1891,7 +1892,7 @@
   const PQ_BOOL = 0, PQ_INT32 = 1, PQ_INT64 = 2, PQ_INT96 = 3, PQ_FLOAT = 4, PQ_DOUBLE = 5, PQ_BYTE_ARRAY = 6, PQ_FIXED_LEN = 7;
   const PQ_REQ = 0, PQ_OPT = 1, PQ_REP = 2;
   const PQ_PLAIN = 0, PQ_PLAIN_DICT = 2, PQ_RLE = 3, PQ_DELTA_BP = 5, PQ_RLE_DICT = 8, PQ_BSS = 9;
-  const PQ_UNCOMPRESSED = 0, PQ_SNAPPY = 1, PQ_GZIP = 2;
+  const PQ_UNCOMPRESSED = 0, PQ_SNAPPY = 1, PQ_GZIP = 2, PQ_LZ4_RAW = 7;
   const PQ_DATA_PAGE = 0, PQ_DICT_PAGE = 2, PQ_DATA_PAGE_V2 = 3;
   const CONV_UTF8 = 0, CONV_DECIMAL = 5, CONV_DATE = 6, CONV_TIME_MILLIS = 7, CONV_TIME_MICROS = 8,
     CONV_TS_MILLIS = 9, CONV_TS_MICROS = 10, CONV_UINT8 = 11, CONV_UINT16 = 12, CONV_UINT32 = 13,
@@ -2305,9 +2306,13 @@
     const r = new CompactReader(bytes, footerStart);
     const schema = [];
     let numRows = 0;
+    let version = 1;
+    let createdBy = "";
     const rowGroups = [];
 
     r.readStruct(function (id, _type, rd) {
+      if (id === 1) { version = Number(rd.zigzag()); return true; }
+      if (id === 6) { createdBy = utf8Dec(rd.readBytes()); return true; }
       if (id === 2) {
         const h = rd.u8();
         const sz = (h >> 4) === 0x0f ? Number(rd.uvarint()) : (h >> 4);
@@ -2389,11 +2394,27 @@
                   if (cid === 3) {
                     crd.readStruct(function (mid, _mt, mrd) {
                       if (mid === 1) { col.type = Number(mrd.zigzag()); return true; }
+                      if (mid === 2) {
+                        const eh = mrd.u8();
+                        const esz = (eh >> 4) === 0x0f ? Number(mrd.uvarint()) : (eh >> 4);
+                        col.encodings = [];
+                        for (let ek = 0; ek < esz; ek += 1) { col.encodings.push(Number(mrd.zigzag())); }
+                        return true;
+                      }
                       if (mid === 4) { col.codec = Number(mrd.zigzag()); return true; }
                       if (mid === 5) { col.numValues = Number(mrd.zigzag()); return true; }
+                      if (mid === 6) { col.totalUncomp = Number(mrd.zigzag()); return true; }
+                      if (mid === 7) { col.totalComp = Number(mrd.zigzag()); return true; }
                       if (mid === 9) { col.dataPageOffset = Number(mrd.zigzag()); return true; }
                       if (mid === 10) { col.legacyDataPageOffset = Number(mrd.zigzag()); return true; }
                       if (mid === 11) { col.dictPageOffset = Number(mrd.zigzag()); return true; }
+                      if (mid === 12) {
+                        mrd.readStruct(function (stid, _stt, strd) {
+                          if (stid === 3) { col.nullCount = Number(strd.zigzag()); return true; }
+                          return false;
+                        });
+                        return true;
+                      }
                       return false;
                     });
                     return true;
@@ -2407,6 +2428,8 @@
               }
               return true;
             }
+            if (rid === 2) { rg.totalByteSize = Number(rrd.zigzag()); return true; }
+            if (rid === 3) { rg.numRows = Number(rrd.zigzag()); return true; }
             return false;
           });
           rowGroups.push(rg);
@@ -2416,7 +2439,119 @@
       return false;
     });
 
-    return { leafCols: buildLeafSchemas(schema), numRows: numRows, rowGroups: rowGroups };
+    return {
+      leafCols: buildLeafSchemas(schema),
+      numRows: numRows,
+      rowGroups: rowGroups,
+      version: version,
+      createdBy: createdBy,
+      fileSize: bytes.length
+    };
+  }
+
+  function lz4RawDecompress(input, uncompSize) {
+    const out = new Uint8Array(uncompSize);
+    let ip = 0;
+    let op = 0;
+    const iLen = input.length;
+    while (ip < iLen) {
+      const token = input[ip++];
+      let litLen = token >>> 4;
+      if (litLen === 15) {
+        while (ip < iLen) {
+          const b = input[ip++];
+          litLen += b;
+          if (b !== 255) { break; }
+        }
+      }
+      if (ip + litLen > iLen || op + litLen > uncompSize) {
+        throw new Error("Corrupt LZ4_RAW literal length.");
+      }
+      out.set(input.subarray(ip, ip + litLen), op);
+      ip += litLen;
+      op += litLen;
+      if (ip >= iLen) { break; }
+      if (ip + 2 > iLen) { throw new Error("Corrupt LZ4_RAW offset."); }
+      const offset = input[ip] | (input[ip + 1] << 8);
+      ip += 2;
+      if (offset === 0 || offset > op) { throw new Error("Corrupt LZ4_RAW match offset."); }
+      let matchLen = (token & 0x0f) + 4;
+      if ((token & 0x0f) === 15) {
+        while (ip < iLen) {
+          const b = input[ip++];
+          matchLen += b;
+          if (b !== 255) { break; }
+        }
+      }
+      if (op + matchLen > uncompSize) { throw new Error("Corrupt LZ4_RAW match length."); }
+      for (let k = 0; k < matchLen; k += 1) {
+        out[op] = out[op - offset];
+        op += 1;
+      }
+    }
+    return op === uncompSize ? out : out.subarray(0, op);
+  }
+
+  function physTypeName(t) {
+    return ({ 0: "BOOLEAN", 1: "INT32", 2: "INT64", 3: "INT96", 4: "FLOAT", 5: "DOUBLE", 6: "BYTE_ARRAY", 7: "FIXED_LEN_BYTE_ARRAY" })[t] || String(t);
+  }
+
+  function repTypeName(r) {
+    return ({ 0: "REQUIRED", 1: "OPTIONAL", 2: "REPEATED" })[r === undefined ? 0 : r] || String(r);
+  }
+
+  function convTypeName(c) {
+    return ({ 0: "UTF8", 1: "MAP", 3: "LIST", 4: "ENUM", 5: "DECIMAL", 6: "DATE", 7: "TIME_MILLIS", 8: "TIME_MICROS", 9: "TIMESTAMP_MILLIS", 10: "TIMESTAMP_MICROS", 11: "UINT_8", 12: "UINT_16", 13: "UINT_32", 14: "UINT_64", 15: "INT_8", 16: "INT_16", 17: "INT_32", 18: "INT_64", 19: "JSON", 20: "BSON" })[c] || "";
+  }
+
+  function inspectParquet(buffer) {
+    const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+    const meta = parseParquetFooter(bytes);
+    const columns = meta.leafCols.map(function (leaf, ci) {
+      const codecs = new Set();
+      const encodings = new Set();
+      let totalComp = 0;
+      let totalUncomp = 0;
+      let nullCount = 0;
+      let hasNullCount = false;
+      meta.rowGroups.forEach(function (rg) {
+        const col = rg.cols[ci];
+        if (!col) { return; }
+        codecs.add(codecName(col.codec));
+        (col.encodings || []).forEach(function (e) { encodings.add(encName(e)); });
+        totalComp += col.totalComp || 0;
+        totalUncomp += col.totalUncomp || 0;
+        if (col.nullCount !== undefined) { nullCount += col.nullCount; hasNullCount = true; }
+      });
+      let logical = leaf.logicalType || convTypeName(leaf.converted) || "";
+      if (logical === "DECIMAL" && leaf.precision !== undefined) {
+        logical = "DECIMAL(" + leaf.precision + "," + (leaf.scale || 0) + ")";
+      } else if ((logical === "TIME" || logical === "TIMESTAMP") && leaf.timeUnit) {
+        logical += "_" + leaf.timeUnit;
+      }
+      if (leaf.type === PQ_FIXED_LEN && leaf.typeLength) {
+        logical = (logical ? logical + " " : "") + "[" + leaf.typeLength + "B]";
+      }
+      return {
+        name: leaf.path,
+        physicalType: physTypeName(leaf.type),
+        logicalType: logical || "—",
+        repetition: repTypeName(leaf.rep),
+        codec: Array.from(codecs).join(", ") || "—",
+        encodings: Array.from(encodings).join(", ") || "—",
+        nullCount: hasNullCount ? nullCount : null,
+        compressedBytes: totalComp,
+        uncompressedBytes: totalUncomp
+      };
+    });
+    return {
+      version: meta.version,
+      numRows: meta.numRows,
+      numRowGroups: meta.rowGroups.length,
+      fileSize: meta.fileSize,
+      createdBy: meta.createdBy || "Unknown",
+      columns: columns
+    };
   }
 
   function codecName(c) {
@@ -2426,17 +2561,19 @@
   function decompressPageSync(slice, codec, uncompSize) {
     if (codec === PQ_UNCOMPRESSED) { return slice; }
     if (codec === PQ_SNAPPY) { return snappyDecompress(slice); }
+    if (codec === PQ_LZ4_RAW) { return lz4RawDecompress(slice, uncompSize); }
     if (codec === PQ_GZIP) {
       throw new Error("GZIP_ASYNC_NEEDED");
     }
-    throw new Error("Parquet compression " + codecName(codec) + " is not supported offline (supported: UNCOMPRESSED, SNAPPY, GZIP).");
+    throw new Error("Parquet compression " + codecName(codec) + " is not supported offline (supported: UNCOMPRESSED, SNAPPY, GZIP, LZ4_RAW).");
   }
 
-  async function decompressPageAsync(slice, codec) {
+  async function decompressPageAsync(slice, codec, uncompSize) {
     if (codec === PQ_UNCOMPRESSED) { return slice; }
     if (codec === PQ_SNAPPY) { return snappyDecompress(slice); }
+    if (codec === PQ_LZ4_RAW) { return lz4RawDecompress(slice, uncompSize); }
     if (codec === PQ_GZIP) { return await decompressGzip(slice); }
-    throw new Error("Parquet compression " + codecName(codec) + " is not supported offline (supported: UNCOMPRESSED, SNAPPY, GZIP).");
+    throw new Error("Parquet compression " + codecName(codec) + " is not supported offline (supported: UNCOMPRESSED, SNAPPY, GZIP, LZ4_RAW).");
   }
 
   function decodeDataPageBody(pageBytes, ph, leaf, dict, colMeta) {
@@ -2685,7 +2822,7 @@
           pos += ph.compSize;
 
           if (ph.type === PQ_DICT_PAGE) {
-            const dBytes = await decompressPageAsync(rawSlice, col.codec);
+            const dBytes = await decompressPageAsync(rawSlice, col.codec, ph.uncompSize);
             dict = decodePlainSlice(dBytes, 0, ph.numValues, leaf).values;
             continue;
           }
@@ -2696,12 +2833,12 @@
           if (ph.type === PQ_DATA_PAGE_V2 && ph.isCompressed && col.codec !== PQ_UNCOMPRESSED) {
             const lvlLen = (ph.repLen || 0) + (ph.defLen || 0);
             const lvls = rawSlice.subarray(0, lvlLen);
-            const dataPart = await decompressPageAsync(rawSlice.subarray(lvlLen), col.codec);
+            const dataPart = await decompressPageAsync(rawSlice.subarray(lvlLen), col.codec, ph.uncompSize - lvlLen);
             pageBytes = concatUint8([lvls, dataPart]);
           } else if (ph.type === PQ_DATA_PAGE_V2) {
             pageBytes = rawSlice;
           } else {
-            pageBytes = await decompressPageAsync(rawSlice, col.codec);
+            pageBytes = await decompressPageAsync(rawSlice, col.codec, ph.uncompSize);
           }
 
           const items = decodeDataPageBody(pageBytes, ph, leaf, dict, col);
@@ -3007,8 +3144,15 @@
     throw new Error("Unsupported source format: " + format);
   }
 
+  function getXlsx() {
+    if (global.XlsxCore) { return global.XlsxCore; }
+    if (typeof require === "function") { return require("./xlsx-core.js"); }
+    throw new Error("Excel (.xlsx) module is not loaded.");
+  }
+
   async function parseAnyAsync(input, format, opts) {
     if (format === "parquet") { return await readParquetAsync(input); }
+    if (format === "xlsx") { return await getXlsx().readXlsxAsync(input, opts); }
     return parseAny(input, format, opts);
   }
 
@@ -3019,6 +3163,7 @@
     if (format === "json") { return JSON.stringify(tableToObjects(table, opts), null, 2); }
     if (format === "jsonl") { return tableToObjects(table, opts).map(function (o) { return JSON.stringify(o); }).join("\n"); }
     if (format === "parquet") { return writeParquet(table, opts); }
+    if (format === "xlsx") { return getXlsx().writeXlsx(table, opts); }
     if (format === "xml") { return writeXml(table, opts); }
     if (format === "yaml") { return writeYaml(table, opts); }
     if (format === "sql") { return writeSql(table, opts); }
@@ -3043,7 +3188,15 @@
       const parsed = await parseAnyAsync(input, fromFmt, opts);
       const table = applyNestedTransform(parsed, opts, toFmt);
       const output = writeAny(table, toFmt, opts);
-      return { valid: true, table: table, output: output, meta: FORMAT_META[toFmt], info: table.metaInfo || [] };
+      return {
+        valid: true,
+        table: table,
+        output: output,
+        meta: FORMAT_META[toFmt],
+        info: table.metaInfo || [],
+        sheets: parsed.sheets || null,
+        activeSheet: parsed.activeSheet
+      };
     } catch (err) {
       return { valid: false, error: err.message || "Conversion failed." };
     }
@@ -3059,6 +3212,8 @@
     writeParquet: writeParquet,
     readParquet: readParquet,
     readParquetAsync: readParquetAsync,
+    inspectParquet: inspectParquet,
+    lz4RawDecompress: lz4RawDecompress,
     snappyCompress: snappyCompress,
     snappyDecompress: snappyDecompress,
     flattenObject: flattenObject,
